@@ -88,6 +88,27 @@ cats['Age Group'] = pd.cut(
     right=False
 )
 
+# Create interactive sidebar filters
+st.sidebar.header("Filter Data")
+# Filter by age group
+age_groups = st.sidebar.multiselect(
+    "Select Age Groups",
+    options=['Kitten', 'Adult', 'Senior'],
+    default=['Kitten', 'Adult', 'Senior']
+)
+
+# Filter by intake year
+min_year = int(cats['Intake Year'].min())
+max_year = int(cats['Intake Year'].max())
+
+year_range = st.sidebar.slider(
+    "Select Intake Year Range",
+    min_value=min_year,
+    max_value=max_year,
+    value=(min_year, max_year)
+)
+
+# Filter by outcome type
 outcome_types = sorted(
     cats['Outcome Type'].dropna().unique()
 )

@@ -145,6 +145,196 @@ col4.metric("Cleaned Cat Records", f"{len(cats):,}")
 st.subheader("Cat Records by Age Group")
 st.dataframe(cats['Age Group'].value_counts(sort=False))
 
+# Select records with known outcomes
+known_outcomes = filtered_cats.dropna(
+    subset=['Outcome Type']
+)
+
+# Select records where cats were adopted
+adopted_cats = known_outcomes[
+    known_outcomes['Outcome Type'] == 'ADOPTION'
+].copy()
+
+# Keep valid shelter stays for length of stay analysis
+adopted_stays = adopted_cats.dropna(
+    subset=['Days in Shelter']
+)
+
+adopted_stays = adopted_stays[
+    adopted_stays['Days in Shelter'] >= 0
+]
+
+# Display summary statistics
+st.header("Adoption Analysis")
+
+st.caption(
+    "The analysis below responds to the age group and intake "
+    "year filters. The outcome filter applies to the records table."
+)
+
+if len(known_outcomes) > 0:
+    adoption_rate = (
+        len(adopted_cats) / len(known_outcomes)
+    ) * 100
+else:
+    adoption_rate = 0
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric(
+    "Adoption Records",
+    f"{len(adopted_cats):,}"
+)
+
+col2.metric(
+    "Adoption Rate",
+    f"{adoption_rate:.1f}%" if len(known_outcomes) > 0 else "N/A"
+)
+
+col3.metric(
+    "Average Stay",
+    f"{adopted_stays['Days in Shelter'].mean():.1f} days"
+    if not adopted_stays.empty else "N/A"
+)
+
+col4.metric(
+    "Median Stay",
+    f"{adopted_stays['Days in Shelter'].median():.1f} days"
+    if not adopted_stays.empty else "N/A"
+)
+
+# Calculate shelter stay statistics by age group
+st.header("Length of Stay by Age Group")
+
+st.write(
+    "This section compares how long kittens, adults, and "
+    "senior cats stayed in the shelter before being adopted."
+)
+
+stay_summary = adopted_stays.groupby(
+    'Age Group', observed=True
+)['Days in Shelter'].agg(['count', 'mean', 'median'])
+
+# Rename columns for readability
+stay_summary = stay_summary.rename(columns={
+    'count': 'Adoption Records with Valid Stays',
+    'mean': 'Average Stay (Days)',
+    'median': 'Median Stay (Days)'
+})
+
+st.dataframe(stay_summary.round(2))
+
+# Compare average and median shelter stays
+st.subheader("Average and Median Shelter Stay")
+
+if not stay_summary.empty:
+    fig, ax = plt.subplots(figsize=(9, 4))
+
+    stay_summary[
+        ['Average Stay (Days)', 'Median Stay (Days)']
+    ].plot(
+        kind='bar',
+        ax=ax,
+        color=['steelblue', 'mediumseagreen']
+    )
+
+    ax.set_title("Length of Stay Before Adoption")
+    ax.set_xlabel("Age Group")
+    ax.set_ylabel("Days in Shelter")
+    ax.tick_params(axis='x', rotation=0)
+    ax.legend()
+
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.close(fig)
+else:
+    st.info("No valid adoption records match the selected filters.")
+
+# Visualize the distribution of shelter stays
+st.subheader("Distribution of Shelter Stays")
+
+if not adopted_stays.empty:
+    fig, ax = plt.subplots(figsize=(9, 4))
+
+    sns.boxplot(
+        data=adopted_stays,
+        x='Age Group',
+        y='Days in Shelter',
+        color='steelblue',
+        ax=ax
+    )
+
+    ax.set_title("Distribution of Days Before Adoption")
+    ax.set_xlabel("Age Group")
+    ax.set_ylabel("Days in Shelter")
+
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.close(fig)
+
+    st.caption(
+        "The boxplot shows the median, spread, and outliers "
+        "in shelter stays for each age group."
+    )
+else:
+    st.info("No valid adoption records match the selected filters.")
+
+# Calculate adoption rates by age group
+st.header("Adoption Rates by Age Group")
+
+# Count records with known outcomes
+outcome_counts = known_outcomes.groupby(
+    'Age Group', observed=True
+).size()
+
+# Count adoption records
+adoption_counts = adopted_cats.groupby(
+    'Age Group', observed=True
+).size()
+
+# Create a summary DataFrame
+adoption_summary = pd.DataFrame({
+    'Known Outcomes': outcome_counts,
+    'Adoptions': adoption_counts
+})
+
+adoption_summary = adoption_summary.fillna(0)
+
+# Calculate adoption percentages
+adoption_summary['Adoption Rate (%)'] = (
+    adoption_summary['Adoptions'] /
+    adoption_summary['Known Outcomes']
+) * 100
+
+st.dataframe(adoption_summary.round(2))
+
+st.caption(
+    "Adoption rates are calculated by dividing adoption "
+    "records by records with known outcomes in each age group."
+)
+
+# Visualize adoption rates
+if not adoption_summary.empty:
+    fig, ax = plt.subplots(figsize=(9, 4))
+
+    adoption_summary['Adoption Rate (%)'].plot(
+        kind='bar',
+        color='mediumseagreen',
+        ax=ax
+    )
+
+    ax.set_title("Adoption Rate by Age Group")
+    ax.set_xlabel("Age Group")
+    ax.set_ylabel("Adoption Rate (%)")
+    ax.set_ylim(0, 100)
+    ax.tick_params(axis='x', rotation=0)
+
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.close(fig)
+else:
+    st.info("No known outcomes match the selected filters.")
+
 # Display the filtered dataset
 st.subheader("Explore Shelter Records")
 

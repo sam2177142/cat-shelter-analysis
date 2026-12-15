@@ -88,6 +88,28 @@ cats['Age Group'] = pd.cut(
     right=False
 )
 
+outcome_types = sorted(
+    cats['Outcome Type'].dropna().unique()
+)
+
+selected_outcomes = st.sidebar.multiselect(
+    "Select Outcome Types",
+    options=outcome_types,
+    default=outcome_types
+)
+
+# Apply the age group and year filters
+filtered_cats = cats[
+    (cats['Age Group'].isin(age_groups)) &
+    (cats['Intake Year'] >= year_range[0]) &
+    (cats['Intake Year'] <= year_range[1])
+].copy()
+
+# Apply the outcome filter for record exploration
+filtered_outcomes = filtered_cats[
+    filtered_cats['Outcome Type'].isin(selected_outcomes)
+].copy()
+
 # Display dataset overview
 st.header("Dataset Overview")
 
@@ -102,6 +124,12 @@ col4.metric("Cleaned Cat Records", f"{len(cats):,}")
 st.subheader("Cat Records by Age Group")
 st.dataframe(cats['Age Group'].value_counts(sort=False))
 
-# Display a preview of the cleaned dataset
-st.subheader("Cleaned Dataset Preview")
-st.dataframe(cats.head(10))
+# Display the filtered dataset
+st.subheader("Explore Shelter Records")
+
+st.write(f"Displaying {len(filtered_outcomes):,} records.")
+
+st.dataframe(
+    filtered_outcomes,
+    hide_index=True
+)

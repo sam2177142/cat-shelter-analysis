@@ -335,6 +335,67 @@ if not adoption_summary.empty:
 else:
     st.info("No known outcomes match the selected filters.")
 
+# Compare shelter outcomes by age group
+st.header("Shelter Outcomes by Age Group")
+
+st.write(
+    "This section compares adoption and other shelter "
+    "outcomes across the three age groups."
+)
+
+if not known_outcomes.empty:
+
+    # Calculate the number of each outcome by age group
+    outcome_summary = pd.crosstab(
+        known_outcomes['Age Group'],
+        known_outcomes['Outcome Type']
+    )
+
+    st.subheader("Outcome Counts")
+    st.dataframe(outcome_summary)
+
+    # Convert outcome counts to percentages
+    outcome_percentages = outcome_summary.div(
+        outcome_summary.sum(axis=1), axis=0
+    ) * 100
+
+    st.subheader("Outcome Percentages")
+    st.dataframe(outcome_percentages.round(2))
+
+    # Create a stacked bar chart
+    fig, ax = plt.subplots(figsize=(10, 5))
+
+    outcome_percentages.plot(
+        kind='bar',
+        stacked=True,
+        ax=ax,
+        colormap='tab20'
+    )
+
+    ax.set_title("Shelter Outcome Distribution by Age Group")
+    ax.set_xlabel("Age Group")
+    ax.set_ylabel("Percentage of Known Outcomes")
+    ax.set_ylim(0, 100)
+    ax.tick_params(axis='x', rotation=0)
+
+    ax.legend(
+        title="Outcome Type",
+        bbox_to_anchor=(1.05, 1),
+        loc='upper left'
+    )
+
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.close(fig)
+
+    st.caption(
+        "Percentages are used to compare outcomes fairly "
+        "because the age groups have different sample sizes."
+    )
+
+else:
+    st.info("No known outcomes match the selected filters.")
+
 # Display the filtered dataset
 st.subheader("Explore Shelter Records")
 
@@ -344,3 +405,25 @@ st.dataframe(
     filtered_outcomes,
     hide_index=True
 )
+
+# Discuss the limitations of the analysis
+st.header("Dataset Limitations")
+
+st.markdown("""
+- The dataset represents one animal shelter in Sonoma County
+  and may not reflect trends at other shelters.
+- Records with missing or invalid birth and intake dates
+  were excluded from the analysis.
+- The age of each cat is approximate and depends on the
+  accuracy of the recorded date of birth.
+- The number of records differs considerably between age groups.
+- Length of stay comparisons only include adopted cats
+  with valid shelter stay values.
+- Adoption rates exclude records with missing outcomes.
+- Other factors, such as health, breed, and behavior, may
+  influence adoption outcomes.
+- The results show an association between age and adoption
+  outcomes but do not establish causation.
+- Individual cats may appear in the dataset more than once
+  if they entered the shelter multiple times.
+""")

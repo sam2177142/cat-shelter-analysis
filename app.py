@@ -18,7 +18,17 @@ st.write(
     "its length of stay in an animal shelter and adoption outcomes."
 )
 
-st.caption("Data Source: Sonoma County Animal Shelter Intake and Outcome")
+st.caption(
+    "Data Source: [Sonoma County Animal Shelter Intake "
+    "and Outcome](https://data.sonomacounty.ca.gov/"
+    "Government/Animal-Shelter-Intake-and-Outcome/924a-vesw)"
+)
+
+st.caption(
+    "Age Groups: Kittens (under 1 year), "
+    "Adults (1 to under 7 years), "
+    "Seniors (7 years and older)."
+)
 
 # Load the animal shelter dataset
 shelter = pd.read_csv('animal_shelter.csv', low_memory=False)
@@ -90,6 +100,12 @@ cats['Age Group'] = pd.cut(
 
 # Create interactive sidebar filters
 st.sidebar.header("Filter Data")
+
+st.sidebar.caption(
+    "Age group and year filters update the analysis. "
+    "The outcome filter applies to the records table."
+)
+
 # Filter by age group
 age_groups = st.sidebar.multiselect(
     "Select Age Groups",
@@ -133,6 +149,11 @@ filtered_outcomes = filtered_cats[
 
 # Display dataset overview
 st.header("Dataset Overview")
+
+st.caption(
+    "This overview represents the complete dataset "
+    "before applying the interactive filters."
+)
 
 col1, col2, col3, col4 = st.columns(4)
 
@@ -404,6 +425,48 @@ st.write(f"Displaying {len(filtered_outcomes):,} records.")
 st.dataframe(
     filtered_outcomes,
     hide_index=True
+)
+
+# Summarize the key findings
+st.header("Key Findings")
+
+st.caption(
+    "These findings are based on the complete cleaned "
+    "dataset with all age groups and intake years selected."
+)
+
+st.markdown("""
+- **Length of stay:** Senior cats had the longest average
+  shelter stay before adoption at 40.78 days, compared to
+  34.72 days for adults and 32.43 days for kittens.
+
+- **Median shelter stay:** Kittens and adults both had a
+  median stay of 27 days, while seniors had a median
+  stay of 30 days.
+
+- **Adoption rates:** Adoption rates decreased with age.
+  Kittens had the highest adoption rate at 60.50%,
+  followed by adults at 45.20% and seniors at 19.52%.
+
+- **Shelter outcomes:** Senior cats had the highest
+  euthanasia rate at 41.17%, compared to 10.57% for
+  adults and 5.51% for kittens.
+
+- **Distribution of shelter stays:** All three age groups
+  had outliers, indicating that some cats experienced
+  unusually long stays before adoption.
+""")
+
+st.subheader("Conclusion")
+
+st.write(
+    "The results suggest that a cat's age is associated "
+    "with its length of stay and adoption outcomes. "
+    "Senior cats appear to face greater adoption challenges "
+    "than younger cats. These findings may help animal "
+    "shelters identify age groups that could benefit from "
+    "targeted adoption campaigns, additional resources, "
+    "and increased community awareness."
 )
 
 # Discuss the limitations of the analysis
